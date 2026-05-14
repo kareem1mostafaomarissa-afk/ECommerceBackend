@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopOnline - Admin Panel</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 40px;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h2 { color: #2c3e50; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+        button { background: #3498db; color: white; padding: 12px 24px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-right: 10px; }
+        button.danger { background: #e74c3c; }
+        .message { margin-top: 15px; font-weight: bold; }
+        .back-link { display: block; margin-top: 20px; color: #3498db; }
+        .image-preview { max-width: 200px; max-height: 200px; margin-top: 10px; display: none; border-radius: 8px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🛠️ Admin Panel</h2>
+
+    <!-- إضافة منتج جديد -->
+    <h3>➕ Add New Product</h3>
+    <form id="addProductForm" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" name="name" id="addName" placeholder="Product name" required>
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" id="addDesc" placeholder="Product description"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Price</label>
+            <input type="number" name="price" id="addPrice" placeholder="Price" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label>Product Image</label>
+            <input type="file" name="imageFile" id="addImageFile" accept="image/*" onchange="previewImage()">
+            <img id="imagePreview" class="image-preview" alt="Preview">
+        </div>
+        <button type="button" onclick="addProduct()">Add Product</button>
+    </form>
+    <div id="addMessage" class="message"></div>
+
+    <hr style="margin: 30px 0;">
+
+    <!-- حذف منتج -->
+    <h3>🗑️ Delete Product</h3>
+    <div class="form-group">
+        <label>Product ID</label>
+        <input type="number" id="deleteId" placeholder="Enter product ID to delete">
+    </div>
+    <button class="danger" onclick="deleteProduct()">Delete Product</button>
+    <div id="deleteMessage" class="message"></div>
+
+    <a href="/ECommerceBackend/" class="back-link">← Back to Home</a>
+</div>
+
+<script>
+    function previewImage() {
+        const file = document.getElementById('addImageFile').files[0];
+        const preview = document.getElementById('imagePreview');
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+
+    function addProduct() {
+        const form = document.getElementById('addProductForm');
+        const formData = new FormData(form);
+        const msg = document.getElementById('addMessage');
+
+        fetch('api/products/add', {
+            method: 'POST',
+            body: formData
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.message) {
+                    msg.style.color = 'green';
+                    msg.textContent = data.message;
+                    // إعادة تعيين النموذج
+                    form.reset();
+                    document.getElementById('imagePreview').style.display = 'none';
+                } else {
+                    msg.style.color = 'red';
+                    msg.textContent = data.error || 'Failed to add product.';
+                }
+            })
+            .catch(err => {
+                msg.style.color = 'red';
+                msg.textContent = 'Network error.';
+            });
+    }
+
+    function deleteProduct() {
+        const id = document.getElementById('deleteId').value.trim();
+        const msg = document.getElementById('deleteMessage');
+        if (!id) {
+            msg.style.color = 'red';
+            msg.textContent = 'Please enter a product ID.';
+            return;
+        }
+        fetch('api/products/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + id
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.message) {
+                    msg.style.color = 'green';
+                    msg.textContent = data.message;
+                } else {
+                    msg.style.color = 'red';
+                    msg.textContent = data.error || 'Failed to delete product.';
+                }
+            })
+            .catch(err => {
+                msg.style.color = 'red';
+                msg.textContent = 'Network error.';
+            });
+    }
+</script>
+</body>
+</html>

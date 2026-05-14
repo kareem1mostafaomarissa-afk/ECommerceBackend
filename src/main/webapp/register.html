@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopOnline - Register</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .register-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 450px;
+        }
+        .register-container h2 {
+            margin-bottom: 25px;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 28px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #555;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #27ae60;
+            outline: none;
+        }
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            background: #27ae60;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        .register-btn:hover {
+            background: #219a52;
+        }
+        .message {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .login-link {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .login-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="register-container">
+    <h2>📝 Create Account</h2>
+    <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="At least 3 characters" required>
+    </div>
+    <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="your@email.com" required>
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="At least 6 characters" required>
+    </div>
+    <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Repeat your password" required>
+    </div>
+    <button class="register-btn" onclick="register()">Register</button>
+    <div id="message" class="message"></div>
+    <div class="login-link">
+        Already have an account? <a href="login.html">Login here</a>
+    </div>
+</div>
+
+<script>
+    function register() {
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const messageDiv = document.getElementById('message');
+
+        // Basic client-side checks
+        if (!username || !email || !password || !confirmPassword) {
+            messageDiv.style.color = '#e74c3c';
+            messageDiv.textContent = 'Please fill in all fields.';
+            return;
+        }
+        if (password !== confirmPassword) {
+            messageDiv.style.color = '#e74c3c';
+            messageDiv.textContent = 'Passwords do not match.';
+            return;
+        }
+
+        // استخدام مسار نسبي
+        fetch('api/users/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `username=${encodeURIComponent(username)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.message && data.message.includes('successful')) {
+                    messageDiv.style.color = '#27ae60';
+                    messageDiv.textContent = data.message;
+                    setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+                } else {
+                    messageDiv.style.color = '#e74c3c';
+                    messageDiv.textContent = data.message || data.error || 'Registration failed.';
+                }
+            })
+            .catch(err => {
+                messageDiv.style.color = '#e74c3c';
+                messageDiv.textContent = 'Network error. Please try again.';
+                console.error(err);
+            });
+    }
+</script>
+</body>
+</html>
